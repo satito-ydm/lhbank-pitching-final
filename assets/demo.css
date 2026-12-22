@@ -1,0 +1,177 @@
+:root { --ease: cubic-bezier(.22, 1, .36, 1); --out: cubic-bezier(0, 0, .58, 1); }
+html, body { margin: 0; background: #fff; }
+body { -webkit-font-smoothing: antialiased; font-family: system-ui, sans-serif; overflow-x: hidden; }
+img { user-select: none; -webkit-user-drag: none; display: block; }
+.page { position: relative; width: 1440px; margin: 0 auto; transform-origin: 0 0; }
+.blk { position: absolute; left: 0; width: 1440px; }
+.blk .t { position: absolute; }
+
+/* scroll reveal: heading blur → sharp, body columns rise one by one */
+.blk .t.head { opacity: 0; transform: translate3d(0, 22px, 0); filter: blur(10px);
+  transition: opacity .8s var(--ease), transform 1s var(--ease), filter .8s var(--ease); transition-delay: var(--d); }
+.blk .t.body { opacity: 0; transform: translate3d(0, 44px, 0) scale(.985); filter: blur(5px);
+  transition: opacity .8s var(--ease), transform 1.1s cubic-bezier(.16, 1, .3, 1), filter .8s var(--ease); transition-delay: var(--d); }
+.blk .t.footer { opacity: 0; transition: opacity 1s var(--ease); }
+.blk.in .t { opacity: 1; transform: none; filter: none; }
+.blk.done .t { transition-delay: 0s; filter: none; }
+
+/* hero intro */
+.blk.hero { overflow: hidden; }
+.blk.hero .t.hero { opacity: 0; transform: scale(1.035); transition: opacity .9s var(--ease), transform 1.8s cubic-bezier(.16, 1, .3, 1); }
+.blk.hero .st.t { opacity: 0; transform: scale(1.035); transition: opacity .9s var(--ease), transform 1.8s cubic-bezier(.16, 1, .3, 1); }
+.blk.hero.in .t { opacity: 1; transform: none; }
+
+/* stateful components (sliders, tabs, view toggles) */
+.st { z-index: 2; overflow: hidden; touch-action: pan-y; }
+.st > img.v { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none;
+  transition: opacity var(--tr, .35s) ease-in-out, transform var(--tr, .35s) cubic-bezier(.16, 1, .3, 1); }
+.st > img.v.on { opacity: 1; z-index: 1; }
+.st > img.v.from-r { transform: translateX(36px); }
+.st > img.v.from-l { transform: translateX(-36px); }
+.st > img.v.on.go { transform: none; }
+.st > img.v.stay { opacity: 1; z-index: 0; transition: none; }
+.st .ck { position: absolute; z-index: 3; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 12px; }
+.st.drag { cursor: grab; } .st.drag:active { cursor: grabbing; }
+
+/* hover overlays (Figma ON_HOVER → CHANGE_TO) */
+.layer { position: absolute; inset: 0; pointer-events: none; }
+#hov { z-index: 5; }
+#hot { z-index: 6; }
+.hv { position: absolute; opacity: 0; transition: opacity .25s var(--out); }
+.hv.z1 { z-index: 1; }
+.hv.on { opacity: 1; }
+#hot a, #hot button { position: absolute; pointer-events: auto; display: block; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 10px; }
+.page.hand { cursor: pointer; }
+
+/* mega menu */
+#mega { position: absolute; left: 40px; top: 152px; width: 1360px; height: 495px; z-index: 8; opacity: 0;
+  transform: translateY(-10px); pointer-events: none; transition: opacity .25s var(--out), transform .35s var(--ease);
+  border-radius: 24px; box-shadow: 0 30px 60px -20px rgba(20, 40, 80, .25); }
+#mega.on { opacity: 1; transform: none; pointer-events: auto; }
+
+/* page switcher */
+.switch { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; display: flex; gap: 4px; padding: 5px;
+  background: rgba(255, 255, 255, .86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(30, 50, 90, .12); border-radius: 999px; box-shadow: 0 10px 30px -12px rgba(20, 40, 80, .3); }
+.switch a, .switch button { font: 500 13px/1 system-ui, sans-serif; color: #36405a; text-decoration: none; padding: 9px 14px; border-radius: 999px; border: 0; background: transparent; cursor: pointer; }
+.switch a:hover, .switch button:hover { background: rgba(30, 60, 120, .07); }
+.switch a.on { background: #123c8c; color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .blk .t, .blk.hero .t, .st > img.v, .hv, #mega { transition: none !important; transform: none !important; filter: none !important; }
+  .blk .t { opacity: 1 !important; }
+}
+
+/* ===== S4 "เริ่มต้นกับ LH Bank ใน 3 ขั้นตอน" — step-by-step choreography ===== */
+.blk.steps .sl { position: absolute; opacity: 0; }
+.blk.steps.in .sl.bg { animation: st-fade 1s var(--ease) both; }
+.blk.steps.in .sl.head { animation: st-head 1s var(--ease) .1s both; }
+.blk.steps.in .sl.btn { animation: st-rise .9s var(--ease) .45s both; }
+/* baseline draws to each step, pauses, then continues */
+.blk.steps .sl.base { border-radius: 2px; background: linear-gradient(90deg, rgba(79,193,198,0), #4fc1c6 12%, #2f7fd0 88%, rgba(47,127,208,.2)); }
+.blk.steps.in .sl.base { opacity: 1; animation: st-draw 3.6s cubic-bezier(.45, 0, .2, 1) .4s both, st-fade-out 1.2s ease 4.6s both; }
+@keyframes st-fade-out { from { opacity: 1; } to { opacity: 0; } }
+.blk.steps .tip { position: absolute; left: 492px; top: 583px; width: 12px; height: 12px; border-radius: 50%; opacity: 0;
+  background: #4fc1c6; box-shadow: 0 0 0 4px rgba(79, 193, 198, .25), 0 0 18px 4px rgba(79, 193, 198, .55); }
+.blk.steps.in .tip { animation: st-tip 3.6s cubic-bezier(.45, 0, .2, 1) .4s both; }
+/* each card grows up out of the baseline, then its number drops in */
+.blk.steps.in .sl.card1, .blk.steps.in .sl.card2, .blk.steps.in .sl.card3 { animation: st-card 1.15s cubic-bezier(.16, 1, .3, 1) both; transform-origin: 50% 100%; }
+.blk.steps.in .sl.card1 { animation-delay: .75s; }
+.blk.steps.in .sl.card2 { animation-delay: 2.05s; }
+.blk.steps.in .sl.card3 { animation-delay: 3.35s; }
+.blk.steps.in .sl.num1, .blk.steps.in .sl.num2, .blk.steps.in .sl.num3 { animation: st-num 1s cubic-bezier(.34, 1.4, .64, 1) both; }
+.blk.steps.in .sl.num1 { animation-delay: 1.25s; }
+.blk.steps.in .sl.num2 { animation-delay: 2.55s; }
+.blk.steps.in .sl.num3 { animation-delay: 3.85s; }
+@keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes st-head { from { opacity: 0; transform: translateY(24px); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes st-rise { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes st-draw {
+  0% { clip-path: inset(0 100% 0 0); }
+  18%, 36% { clip-path: inset(0 68.6% 0 0); }
+  54%, 72% { clip-path: inset(0 34.3% 0 0); }
+  90%, 100% { clip-path: inset(0 0 0 0); } }
+@keyframes st-tip {
+  0% { opacity: 0; transform: translateX(0); }
+  4% { opacity: 1; }
+  18%, 36% { transform: translateX(260px); }
+  54%, 72% { transform: translateX(544px); }
+  90% { opacity: 1; transform: translateX(822px); }
+  100% { opacity: 0; transform: translateX(822px); } }
+@keyframes st-card {
+  0% { opacity: 0; clip-path: inset(100% -40px 0 -40px); transform: translateY(26px) scale(.98); filter: blur(4px); }
+  25% { opacity: 1; }
+  100% { opacity: 1; clip-path: inset(-40px -40px 0 -40px); transform: none; filter: none; } }
+@keyframes st-num {
+  from { opacity: 0; transform: translateY(-28px) scale(.85); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .blk.steps .sl { opacity: 1 !important; animation: none !important; } .blk.steps .tip { display: none; } }
+
+/* closing image section: one piece, soft fade-up */
+.blk .t.whole { opacity: 0; transform: translate3d(0, 56px, 0) scale(1.015); filter: saturate(.85) brightness(1.04);
+  transition: opacity 1.4s cubic-bezier(.22, 1, .36, 1), transform 1.8s cubic-bezier(.16, 1, .3, 1), filter 1.8s ease; transform-origin: 50% 100%; }
+.blk.in .t.whole { opacity: 1; transform: none; filter: none; }
+
+/* ===== per-element choreography (หน้าลูกค้าบุคคล) ===== */
+.blk.cho > * { position: absolute; }
+.blk.cho .cbg { left: 0; top: 0; width: 1440px; height: 100%; opacity: 0; }
+.blk.cho .final { left: 0; top: 0; width: 1440px; height: 100%; opacity: 0; z-index: 3; pointer-events: none; }
+.blk.cho .final-st { opacity: 0; pointer-events: none; z-index: 4; }
+.blk.cho .cl, .blk.cho .sheen { opacity: 0; z-index: 2; }
+.blk.cho.in .cbg { animation: c-fade 1s var(--ease) both; }
+.blk.cho.in .cl { animation-duration: 1.1s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); animation-fill-mode: both; animation-delay: var(--d); }
+.blk.cho.in .a-head { animation-name: c-head; }
+.blk.cho.in .a-rise { animation-name: c-rise; }
+.blk.cho.in .a-pop { animation-name: c-pop; animation-timing-function: cubic-bezier(.34, 1.56, .64, 1); animation-duration: .8s; }
+.blk.cho.in .a-grow { animation-name: c-grow; animation-duration: 1.2s; }
+.blk.cho.in .a-icon { animation-name: c-icon; animation-timing-function: cubic-bezier(.34, 1.7, .64, 1); animation-duration: .9s; }
+.blk.cho.in .a-fade { animation-name: c-fade; }
+.blk.cho.in .a-scale { animation-name: c-scale; animation-duration: 1.3s; }
+.blk.cho.in .a-left { animation-name: c-left; animation-duration: 1.2s; }
+.blk.cho.in .a-right { animation-name: c-right; animation-duration: 1.2s; }
+.blk.cho.in .a-photo { animation-name: c-photo; animation-duration: 1.4s; }
+.blk.cho.in .a-wipe { animation-name: c-wipe; animation-duration: .75s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
+.blk.cho.in .a-pill { animation-name: c-pill; animation-duration: 1.1s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+@keyframes c-pill { 0% { opacity: 0; transform: translateY(44px) scale(.96); filter: blur(6px); } 55% { filter: blur(0); } 100% { opacity: 1; transform: none; filter: none; } }
+.blk.cho.in .a-tab { animation-name: c-tab; animation-duration: .7s; }
+.blk.cho.fin .final, .blk.cho.fin .final-st { opacity: 1; pointer-events: auto; }
+.blk.cho.fin .final { pointer-events: none; }
+.blk.cho.fin .cl, .blk.cho.fin .sheen, .blk.cho.fin .cbg { visibility: hidden; }
+/* gold light sweep across the Family Banking card */
+.blk.cho .sheen { border-radius: 24px; overflow: hidden; z-index: 2;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 236, 180, .0) 40%, rgba(255, 232, 170, .75) 50%, rgba(255, 236, 180, 0) 60%, transparent 65%) no-repeat;
+  background-size: 250% 100%; background-position: 130% 0; mix-blend-mode: screen; }
+.blk.cho.in .sheen { animation: c-sheen 1.6s cubic-bezier(.45, 0, .2, 1) calc(var(--d) + 700ms) both; }
+@keyframes c-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes c-head { from { opacity: 0; transform: translateY(26px); filter: blur(12px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes c-rise { from { opacity: 0; transform: translateY(60px) scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes c-pop { from { opacity: 0; transform: translateY(14px) scale(.8); } to { opacity: 1; transform: none; } }
+@keyframes c-grow { from { opacity: 0; transform: scaleX(.6); filter: blur(4px); } 40% { opacity: 1; } to { opacity: 1; transform: none; filter: none; } }
+@keyframes c-icon { from { opacity: 0; transform: translateY(18px) scale(.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
+@keyframes c-scale { from { opacity: 0; transform: scale(.94); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes c-left { from { opacity: 0; transform: translateX(-90px); } to { opacity: 1; transform: none; } }
+@keyframes c-right { from { opacity: 0; transform: translateX(90px); } to { opacity: 1; transform: none; } }
+@keyframes c-photo { from { opacity: 0; transform: translateY(40px) scale(1.06); filter: blur(14px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes c-wipe { from { opacity: 1; clip-path: inset(0 100% 0 0 round 24px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 0); } }
+@keyframes c-tab { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes c-sheen { 0% { opacity: 1; background-position: 130% 0; } 90% { opacity: 1; } 100% { opacity: 0; background-position: -30% 0; } }
+@media (prefers-reduced-motion: reduce) { .blk.cho .final, .blk.cho .final-st { opacity: 1 !important; } .blk.cho .cl, .blk.cho .cbg, .blk.cho .sheen { display: none; } }
+
+/* solution banner: photo settles, copy floats up */
+.st.fx > img.v { transition: opacity 0s linear var(--tr, .35s); }
+.st.fx > img.v.stay { transition: none; }
+.st .fxw { position: absolute; inset: 0; z-index: 2; pointer-events: none; visibility: hidden; border-radius: 32px; overflow: hidden; }
+.st .fxw.play { visibility: visible; }
+.st .fxw img { position: absolute; display: block; }
+.st .fxw .fbg { inset: 0; width: 100%; height: 100%; }
+.st .fxw.play .fbg { animation: sol-bg 1.25s cubic-bezier(.16, 1, .3, 1) both; }
+.st .fxw.play .ftx { animation: sol-tx 1s cubic-bezier(.16, 1, .3, 1) .3s both; }
+@keyframes sol-bg { 0% { opacity: 0; transform: scale(1.07); filter: blur(10px) saturate(1.15); } 45% { opacity: 1; } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes sol-tx { 0% { opacity: 0; transform: translateY(34px); filter: blur(8px); } 100% { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .st .fxw { display: none; } }
+
+/* scroll-scrubbed gather (personal page directory) */
+.blk.cho .cl.a-gather { opacity: 1; animation: none !important; will-change: transform; transform-origin: 50% 50%; filter: drop-shadow(0 18px 30px rgba(40, 60, 110, .10)); }
+.blk.cho .cl.a-gtab { animation: none !important; opacity: 0; }
+.blk.cho.scrub .cbg { opacity: 1; }
+.blk.cho.scrub.in .cbg { animation: none; }
