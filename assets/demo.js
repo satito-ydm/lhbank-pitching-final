@@ -10,7 +10,14 @@
     Z = Math.min(1, innerWidth / 1440);
     page.style.zoom = Z === 1 ? '' : Z;
   }
-  fit(); addEventListener('resize', fit);
+  // floating actions stay pinned to the right edge
+  const fab = document.getElementById('fab');
+  function placeFab() {
+    if (!fab) return; const b = page.getBoundingClientRect();
+    fab.style.width = 104 * Z + 'px'; fab.style.left = (b.left + 1336 * Z) + 'px';
+    fab.style.top = Math.min(782 * Z, innerHeight - 180 * Z) + 'px';
+  }
+  fit(); placeFab(); addEventListener('resize', () => { fit(); placeFab(); });
   const toPage = (e) => { const b = page.getBoundingClientRect(); const k = 1440 / b.width; return [(e.clientX - b.left) * k, (e.clientY - b.top) * k]; };
 
   /* ---- hover overlays ---- */
