@@ -152,16 +152,16 @@
     const cards = [...b.querySelectorAll('.a-gather')]; const tabs = [...b.querySelectorAll('.a-gtab')];
     const box = (el) => ({ x: parseFloat(el.style.left), y: parseFloat(el.style.top), w: parseFloat(el.style.width), h: parseFloat(el.style.height) });
     const bx = cards.map(box);
-    const cy = 360; // deck sits just under the heading so it is on screen while it spreads
+    const cy = +b.dataset.cy || 360; const hh = bx.reduce((a, r) => a + r.h, 0) / bx.length / 2; // deck sits just under the heading
     cards.forEach((el, i) => { const r = bx[i]; el._dx = 720 - (r.x + r.w / 2); el._dy = cy - (r.y + r.h / 2) + (i - (cards.length - 1) / 2) * 6; el._r = ROT[i % ROT.length]; el.style.zIndex = 3 + cards.length - i; });
-    return { b, cards, tabs, cy };
+    return { b, cards, tabs, cy, hh };
   });
   const ease = (t) => t * t * (3 - 2 * t);
   function scrub() {
     scr.forEach((o) => {
       if (o.b.classList.contains('fin')) return;
       const top = o.b.getBoundingClientRect().top; const vh = innerHeight;
-      const t0 = vh - 170 * Z, t1 = vh - o.b.offsetHeight * 0.5 * Z; const raw = Math.min(1, Math.max(0, (t0 - top) / Math.max(1, t0 - t1)));
+      const t0 = vh - (o.cy - o.hh + 10) * Z, t1 = vh - o.b.offsetHeight * 0.5 * Z; const raw = Math.min(1, Math.max(0, (t0 - top) / Math.max(1, t0 - t1)));
       const p = ease(raw);
       o.cards.forEach((el, i) => {
         const k = Math.min(1, Math.max(0, p * 1.12 - i * 0.02));
