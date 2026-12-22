@@ -57,6 +57,7 @@
       box.appendChild(im); return im;
     });
     s.vars.forEach((v, vi) => v.hov.forEach((h) => addHover(h, si, vi)));
+    if (/^Hero/.test(s.name || '')) { box.classList.add('hx'); const sk = document.createElement('i'); sk.className = 'hx-streak'; box.appendChild(sk); const nv = new Image(); nv.className = 'hx-nav'; nv.src = s.vars[s.start].src; nv.alt = ''; box.appendChild(nv); }
     // rich transition layers (photo settles + copy floats up)
     const fxw = s.vars.map((v) => {
       if (!v.fx) return null;
@@ -85,6 +86,19 @@
     const pv = prev >= 0 ? s.vars[prev] : null;
     const tr = pv && pv.timeout && pv.timeout.to === n ? pv.timeout.tr : 'SMART_ANIMATE';
     let dur = instant || RM ? 0 : (tr === 'DISSOLVE' ? .35 : (pv && pv.timeout && pv.timeout.d < .1 ? .7 : .5));
+    // hero banner: diagonal light-sweep between slides, then copy sweeps in
+    let hx = null;
+    if (box.classList.contains('hx') && prev >= 0 && dur) {
+      const tn = s.vars[n].name || '', pn = s.vars[prev].name || '';
+      hx = /ก่อนเข้า/.test(tn) ? 'slide' : (/แสดง/.test(tn) && /ก่อนเข้า/.test(pn) ? 'text' : 'slide');
+      dur = hx === 'slide' ? 1.05 : .95;
+      imgs.forEach((x) => x.classList.remove('fx-slide', 'fx-text', 'fx-out', 'fx-l'));
+      if (hx === 'slide') {
+        imgs[prev].classList.add('fx-out'); if (dir < 0) imgs[n].classList.add('fx-l');
+        const sk = box.querySelector('.hx-streak'); if (sk) { sk.classList.toggle('fx-l', dir < 0); sk.classList.remove('run'); void sk.offsetWidth; sk.classList.add('run'); }
+      }
+      imgs[n].classList.add('fx-' + hx); dir = 0;
+    }
     const fw = M.fxw && M.fxw[n];
     if (fw && prev >= 0 && dur) {
       dur = 1.3;

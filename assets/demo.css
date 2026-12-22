@@ -187,3 +187,29 @@ img { user-select: none; -webkit-user-drag: none; display: block; }
 #fab .fb .h { opacity: 0; clip-path: inset(24px 24px 24px 135px round 30px); transition: clip-path .45s cubic-bezier(.16, 1, .3, 1), opacity .15s; pointer-events: none; }
 #fab .fb:hover .h { opacity: 1; clip-path: inset(0 0 0 0 round 0); pointer-events: auto; }
 #fab .fb:hover .d { opacity: 0; transition-delay: .1s; }
+
+/* hero banner: diagonal light sweep + copy wipe */
+.st.hx > img.v.fx-slide, .st.hx > img.v.fx-text { transition: none; opacity: 1; }
+.st.hx > img.v.on.fx-slide { animation: hx-in 1.05s cubic-bezier(.7, 0, .2, 1) both; }
+.st.hx > img.v.on.fx-slide.fx-l { animation-name: hx-in-l; }
+.st.hx > img.v.stay.fx-out { animation: hx-out 1.05s cubic-bezier(.7, 0, .2, 1) both; }
+.st.hx > img.v.on.fx-text { animation: hx-text .95s cubic-bezier(.33, 0, .2, 1) both;
+  -webkit-mask-image: linear-gradient(100deg, #000 0 42%, transparent 58%); mask-image: linear-gradient(100deg, #000 0 42%, transparent 58%);
+  -webkit-mask-size: 260% 100%; mask-size: 260% 100%; }
+@keyframes hx-in { 0% { clip-path: polygon(112% 0, 132% 0, 112% 100%, 92% 100%); transform: scale(1.09); filter: brightness(1.35) saturate(1.35) blur(6px); }
+  60% { filter: brightness(1.08) saturate(1.1) blur(0); } 100% { clip-path: polygon(-32% 0, 132% 0, 112% 100%, -52% 100%); transform: none; filter: none; } }
+@keyframes hx-in-l { 0% { clip-path: polygon(-32% 0, -12% 0, -32% 100%, -52% 100%); transform: scale(1.09); filter: brightness(1.35) saturate(1.35) blur(6px); }
+  60% { filter: brightness(1.08) saturate(1.1) blur(0); } 100% { clip-path: polygon(-32% 0, 132% 0, 112% 100%, -52% 100%); transform: none; filter: none; } }
+@keyframes hx-out { 0% { transform: none; filter: none; } 100% { transform: scale(1.05); filter: brightness(.82) blur(3px); } }
+@keyframes hx-text { 0% { -webkit-mask-position: 100% 0; mask-position: 100% 0; } 100% { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+.st.hx { isolation: isolate; }
+.st.hx .hx-nav { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; clip-path: inset(0 0 calc(100% - 86px) 0); }
+.st.hx .hx-streak { clip-path: inset(86px 0 0 0); }
+.st.hx .hx-streak { position: absolute; top: -10%; bottom: -10%; left: 0; width: 22%; z-index: 2; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .0) 20%, rgba(255, 255, 255, .85) 48%, rgba(160, 230, 255, .55) 56%, transparent 80%);
+  transform: translateX(560%) skewX(-12deg); mix-blend-mode: screen; filter: blur(2px); }
+.st.hx .hx-streak.run { animation: hx-streak 1.05s cubic-bezier(.7, 0, .2, 1) both; }
+.st.hx .hx-streak.run.fx-l { animation-name: hx-streak-l; }
+@keyframes hx-streak { 0% { opacity: 0; transform: translateX(560%) skewX(-12deg); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(-140%) skewX(-12deg); } }
+@keyframes hx-streak-l { 0% { opacity: 0; transform: translateX(-140%) skewX(-12deg); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateX(560%) skewX(-12deg); } }
+@media (prefers-reduced-motion: reduce) { .st.hx .hx-streak { display: none; } .st.hx > img.v { animation: none !important; -webkit-mask-image: none; mask-image: none; } }
