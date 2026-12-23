@@ -124,12 +124,23 @@
   }
   if (!open) { dir.classList.add('lock'); deck.forEach((c) => c.classList.remove('a', 'rise')); fan(); }
 
+  /* topic list: one row open at a time, the section grows with it */
+  const rows = $$('.row > button'), host = rows[0] && rows[0].closest('.sec'), H = host && host.offsetHeight;
+  const grow = () => {
+    const o = rows.find((b) => b.getAttribute('aria-expanded') === 'true');
+    host.style.height = H + (o ? $('.fold > div > div', o.parentNode).offsetHeight : 0) + 'px';
+  };
+  rows.forEach((b) => { b.onclick = () => {
+    const on = b.getAttribute('aria-expanded') !== 'true';
+    rows.forEach((r) => r.setAttribute('aria-expanded', on && r === b)); grow();
+  }; });
+
   /* directory: switch between all cards and one topic at a time */
   const ds = $('.tg') && $('.tg').parentNode;
   if (ds) {
-    const tt = $$('.tt', ds), tp = $$('.tp', ds), strip = $('.tstrip', ds), vb = $$('.vb', ds), H = ds.offsetHeight, all = $('.vw.all', ds), one = $('.vw.one', ds);
+    const tt = $$('.tt', ds), tp = $$('.tp', ds), strip = $('.tstrip', ds), vb = $$('.vb', ds), all = $('.vw.all', ds), one = $('.vw.one', ds);
     let at = 0;
-    const size = () => { ds.style.height = (ds.classList.contains('tv') ? +tp[at].dataset.h : H) + 'px'; };
+    const size = () => { if (ds.classList.contains('tv')) ds.style.height = tp[at].dataset.h + 'px'; else grow(); };
     const topic = (i, dir) => {
       at = (i + tp.length) % tp.length;
       one.style.setProperty('--dir', dir);
