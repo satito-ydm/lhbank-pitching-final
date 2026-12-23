@@ -149,7 +149,7 @@ button { padding: 0; border: 0; background: transparent; cursor: pointer; }
 /* directory: all cards / one topic at a time */
 .sec:has(.acc) { transition: height .55s var(--spring); }
 .fill { height: 100% !important; }
-.tg { position: absolute; left: 0; width: 390px; height: 64px; z-index: 12; }
+.tg, .tgs { position: absolute; left: 0; width: 390px; height: 64px; z-index: 12; }
 .tg svg, .tt svg { transition: opacity .3s; }
 .tg .on1, .tv .tg .on0, .tt .t1, .tt.on .t0 { opacity: 0; }
 .tv .tg .on1, .tt.on .t1 { opacity: 1; }
