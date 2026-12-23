@@ -124,6 +124,31 @@
   }
   if (!open) { dir.classList.add('lock'); deck.forEach((c) => c.classList.remove('a', 'rise')); fan(); }
 
+  /* directory: switch between all cards and one topic at a time */
+  const ds = $('.tg') && $('.tg').parentNode;
+  if (ds) {
+    const tt = $$('.tt', ds), tp = $$('.tp', ds), strip = $('.tstrip', ds), vb = $$('.vb', ds), H = ds.offsetHeight, all = $('.vw.all', ds), one = $('.vw.one', ds);
+    let at = 0;
+    const size = () => { ds.style.height = (ds.classList.contains('tv') ? +tp[at].dataset.h : H) + 'px'; };
+    const topic = (i, dir) => {
+      at = (i + tp.length) % tp.length;
+      one.style.setProperty('--dir', dir);
+      tt.forEach((t, k) => { t.classList.toggle('on', k === at); t.setAttribute('aria-selected', k === at); });
+      tp.forEach((t, k) => { t.classList.toggle('on', k === at); t.inert = k !== at; });
+      strip.scrollTo({ left: tt[at].offsetLeft + tt[at].offsetWidth / 2 - 195, behavior: RM ? 'auto' : 'smooth' });
+      size();
+    };
+    const view = (v) => {
+      openDeck(); ds.classList.toggle('tv', v); all.inert = v; one.inert = !v;
+      vb.forEach((b) => b.setAttribute('aria-pressed', (b.dataset.v === '1') === v)); size();
+    };
+    vb.forEach((b) => { b.onclick = () => view(b.dataset.v === '1'); });
+    tt.forEach((t, i) => { t.onclick = () => { if (i !== at) topic(i, i > at ? 1 : -1); }; });
+    $$('.ta', ds).forEach((b) => { b.onclick = () => topic(at + +b.dataset.d, +b.dataset.d); });
+    swipe($('.tps', ds), (d) => topic(at + d, d));
+    topic(0, 1); one.inert = true;
+  }
+
   /* category tabs filter the row below them */
   $$('.tabs').forEach((bar) => {
     const sec = bar.parentNode, row = $('.car:not(.tabs)', sec), chips = $$('.ft', bar);

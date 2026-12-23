@@ -133,6 +133,30 @@ button { padding: 0; border: 0; background: transparent; cursor: pointer; }
 .sheen.run { animation: sheen 1.5s cubic-bezier(.45, 0, .2, 1) .15s both; }
 @keyframes sheen { 0% { opacity: 1; background-position: 130% 0; } 90% { opacity: 1; } 100% { opacity: 0; background-position: -30% 0; } }
 
+/* directory: all cards / one topic at a time */
+#s5 { transition: height .55s var(--spring); }
+.fill { height: 100% !important; }
+.tg { position: absolute; left: 0; width: 390px; height: 64px; z-index: 12; }
+.tg svg, .tt svg { transition: opacity .3s; }
+.tg .on1, .tv .tg .on0, .tt .t1, .tt.on .t0 { opacity: 0; }
+.tv .tg .on1, .tt.on .t1 { opacity: 1; }
+.vb { position: absolute; top: 8px; height: 48px; border-radius: 16px; }
+.vw { position: absolute; left: 0; width: 390px; height: 0; transition: opacity .35s, visibility 0s .35s; }
+.vw.one, .tv .vw.all { opacity: 0; visibility: hidden; }
+.vw.all, .tv .vw.one { opacity: 1; visibility: visible; transition: opacity .35s .1s; }
+.tstrip { position: absolute; left: 0; width: 390px; overflow-x: auto; scrollbar-width: none; }
+.tstrip::-webkit-scrollbar { display: none; }
+.tstrip > div { display: flex; gap: 8px; width: max-content; padding: 12px 20px; }
+.tt { position: relative; flex: none; height: 48px; border-radius: 16px; }
+.tps { position: absolute; left: 0; width: 390px; touch-action: pan-y; }
+.tp { position: absolute; left: 0; top: 0; width: 390px; visibility: hidden; opacity: 0; transition: opacity .2s; }
+.tp.on { visibility: visible; opacity: 1; }
+.tv .tp.on .tq { animation: c-topic .8s var(--spring) var(--d) both; }
+.tv .tp.on .tq.pop { animation-name: c-pop; }
+.tv .tp.on .tq.head { animation-name: c-head; }
+@keyframes c-topic { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 70px)) scale(.96); } to { opacity: 1; transform: none; } }
+.ta { position: absolute; top: 152px; width: 48px; height: 48px; border-radius: 50%; }
+
 /* category tabs */
 .car.tabs { scroll-snap-type: none; }
 .tabs rect, .tabs path { transition: fill .25s; }
